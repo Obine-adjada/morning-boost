@@ -1,15 +1,26 @@
 {
-  "headline": "Rise and shine, Obine ☀️",
-  "teaser": "Your brain is a firewall nobody can bypass. Tap for today's boost!",
-  "message": "Good morning, Obine! Look at how far you've come: a master's in cybersecurity, a real job in a real security team, and you're still hungry to learn. That's not luck, that's you. Today you don't need to be perfect, you just need to show up and take your space. Your voice matters in every meeting, in French AND in English.",
-  "message_fr": "Bonjour Obine ! Regarde le chemin parcouru : un master en cybersécurité, un vrai poste dans une vraie équipe sécu, et toujours cette envie d'apprendre. Ce n'est pas de la chance, c'est toi. Aujourd'hui tu n'as pas besoin d'être parfaite, juste d'être là et de prendre ta place. Ta voix compte dans chaque réunion, en français ET en anglais.",
-  "joke": "Why did the hacker break up with the router? There was no connection anymore... but she kept all the logs. 😂",
-  "joke_fr": "Pourquoi la hackeuse a quitté le routeur ? Il n'y avait plus de connexion... mais elle a gardé tous les logs.",
-  "affirmation": "I am capable, I am learning every day, and I deserve to be heard.",
-  "word": {"term": "resilient", "type": "adjective", "meaning": "able to recover quickly from difficulties", "fr": "résiliente", "example": "She is resilient: every failed exploit teaches her something new."},
-  "expression": {"phrase": "to step up", "meaning": "to take responsibility or do more when it matters", "fr": "prendre les choses en main, monter au créneau", "example": "When the client asked a tricky question, I stepped up and answered."},
-  "pronunciation_tip": "The 'th' sound: put your tongue between your teeth and blow gently. Try: 'think' and 'three' (not 'sink' and 'free').",
-  "challenge": "Say out loud, in English, one thing you did well yesterday. Then tell it to the coach!",
-  "model": "sample",
-  "date": "2026-12-02"
+  "headline": "Own the meeting today, Obine! 🎙️",
+  "teaser": "Your voice is your best tool in the office. Let's make it heard!",
+  "message": "Good morning, cyber expert! Today is about owning the room during your meetings and being assertive in your professional emails. You possess the technical depth to lead these discussions, so do not hesitate to share your perspective. Your journey from Benin to your master's program proves you belong at the table as much as anyone else.",
+  "message_fr": "Bonjour, experte en cyber ! Aujourd'hui, l'objectif est de t'imposer en réunion et d'être affirmée dans tes e-mails professionnels. Tu possèdes la profondeur technique pour mener ces discussions, alors n'hésite pas à partager ton point de vue. Ton parcours du Bénin jusqu'à ton master prouve que tu as ta place à cette table autant que n'importe qui d'autre.",
+  "joke": "Why did the cybersecurity expert get kicked out of the meeting? They kept trying to overflow the buffer with too many brilliant ideas.",
+  "joke_fr": "Pourquoi l'expert en cybersécurité a-t-il été expulsé de la réunion ? Il n'arrêtait pas d'essayer de saturer le tampon avec trop d'idées brillantes.",
+  "affirmation": "I am an expert in my field and my professional contributions are valuable.",
+  "word": {
+    "term": "Assertive",
+    "type": "adjective",
+    "meaning": "acting with confidence and force; being sure of oneself without being aggressive",
+    "fr": "affirmatif/assertif",
+    "example": "You should be assertive when you present your pentest results to the team."
+  },
+  "expression": {
+    "phrase": "to touch base",
+    "meaning": "to briefly make contact with someone to update them or check progress",
+    "fr": "faire un point rapide",
+    "example": "I will touch base with you after the security audit to discuss the vulnerabilities."
+  },
+  "pronunciation_tip": "The 'th' sound requires placing your tongue between your teeth. Practice this with the words 'Thursday' and 'Depth'.",
+  "challenge": "Draft one email or internal message today using the expression 'to touch base' to check in on a project task.",
+  "model": "gemini-3-flash-preview",
+  "date": "2026-12-03"
 }
