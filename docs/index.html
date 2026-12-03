@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Boost">
+<meta name="theme-color" content="#1b1035">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Morning Boost</title>
+<script src="config.js"></script>
+<style>
+  :root{
+    --bg:#1b1035; --card:rgba(255,255,255,.08); --line:rgba(255,255,255,.12);
+    --text:#fff8ef; --muted:#cbbfe0; --sun:#ffb547; --pink:#ff6f91; --mint:#5ee6b5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+    color:var(--text);
+    background:radial-gradient(120% 60% at 50% -10%,#ff8a5c 0%,#c2457a 30%,#4a2470 60%,var(--bg) 85%) fixed,var(--bg);
+    min-height:100vh;
+    padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 90px);
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  header{text-align:center;margin:10px 0 22px}
+  .date{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#ffe2c7;opacity:.85}
+  h1{font:700 28px/1.15 ui-rounded,-apple-system,system-ui;margin-top:6px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px;
+        backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sun);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .big{font-size:18px;line-height:1.6}
+  .fr{color:var(--muted);font-size:15px;margin-top:10px;display:none;border-top:1px dashed var(--line);padding-top:10px}
+  .fr.show{display:block}
+  .chip{font:600 12px system-ui;color:var(--text);background:rgba(255,255,255,.12);border:0;border-radius:99px;padding:5px 11px;cursor:pointer}
+  .affirm{font:700 21px/1.35 ui-rounded,system-ui;text-align:center;padding:6px 4px;color:#fff}
+  .term{font:700 24px ui-rounded,system-ui}
+  .type{color:var(--muted);font-style:italic;font-size:14px;margin-left:6px}
+  .ex{margin-top:8px;padding-left:12px;border-left:3px solid var(--pink);font-style:italic}
+  .muted{color:var(--muted)}
+  .challenge{border-color:rgba(94,230,181,.4)}
+  .challenge .label{color:var(--mint)}
+  button.main{width:100%;border:0;border-radius:16px;padding:14px;font:700 16px system-ui;color:#2a1240;
+              background:linear-gradient(90deg,var(--sun),var(--pink));cursor:pointer}
+  button.main:disabled{opacity:.6}
+  .done{background:var(--mint)!important}
+  /* tabs */
+  nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;
+      background:rgba(27,16,53,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+      border-top:1px solid var(--line);padding:8px 0 calc(env(safe-area-inset-bottom) + 8px)}
+  nav button{background:none;border:0;color:var(--muted);font:600 11px system-ui;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:70px}
+  nav button span{font-size:22px}
+  nav button.on{color:var(--sun)}
+  section{display:none} section.on{display:block}
+  /* chat */
+  #chat{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+  .msg{max-width:86%;padding:10px 14px;border-radius:18px;white-space:pre-wrap}
+  .me{align-self:flex-end;background:linear-gradient(90deg,var(--sun),var(--pink));color:#2a1240;border-bottom-right-radius:6px}
+  .bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+  .row{display:flex;gap:8px}
+  textarea,input{flex:1;background:rgba(255,255,255,.1);border:1px solid var(--line);border-radius:14px;color:var(--text);
+        padding:12px;font:16px system-ui;resize:none}
+  .send{border:0;border-radius:14px;padding:0 16px;background:var(--sun);color:#2a1240;font-weight:800;font-size:18px}
+  .hist{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+  .hist:active{opacity:.7}
+  .step{display:flex;gap:10px;margin:8px 0} .step b{color:var(--sun)}
+  .small{font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- TODAY -->
+  <section id="tab-today" class="on">
+    <header>
+      <div class="date" id="date">…</div>
+      <h1 id="hello">Good morning ☀️</h1>
+    </header>
+    <div id="today"><div class="card muted">Loading your boost…</div></div>
+  </section>
+
+  <!-- COACH -->
+  <section id="tab-coach">
+    <header><h1>Talk with your coach 💬</h1>
+      <p class="muted small" style="margin-top:6px">Write in English, even with mistakes. Your coach answers, corrects gently and keeps you going.</p></header>
+    <div id="keybox" class="card" style="display:none">
+      <div class="label">Clé IA (une seule fois)</div>
+      <p class="small muted" style="margin-bottom:10px">Elle reste uniquement sur ton iPhone. Crée-la gratuitement sur aistudio.google.com → Get API key (une clé Groq marche aussi).</p>
+      <div class="row"><input id="keyin" placeholder="AIza... ou gsk_..." autocomplete="off"><button class="send" onclick="saveKey()">OK</button></div>
+    </div>
+    <div id="chat"></div>
+    <div class="row"><textarea id="ask" rows="2" placeholder="Tell me about your day…"></textarea><button class="send" onclick="sendChat()">➤</button></div>
+    <p style="text-align:center;margin-top:10px"><button class="chip" onclick="resetChat()">New conversation</button></p>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="tab-history">
+    <header><h1>Your boosts 📚</h1></header>
+    <div id="history" class="card muted">…</div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings">
+    <header><h1>Notifications 🔔</h1></header>
+    <div id="notif" class="card"></div>
+  </section>
+</div>
+
+<nav>
+  <button class="on" data-t="today"><span>☀️</span>Today</button>
+  <button data-t="coach"><span>💬</span>Coach</button>
+  <button data-t="history"><span>📚</span>History</button>
+  <button data-t="settings"><span>🔔</span>Notifs</button>
+</nav>
+
+<script>
+const CFG = window.BOOST_CONFIG || {};
+const NAME = CFG.NAME || "you";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+/* ---------- tabs ---------- */
+document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section").forEach((s) => s.classList.toggle("on", s.id === "tab-" + b.dataset.t));
+  if (b.dataset.t === "history") loadHistory();
+  if (b.dataset.t === "coach") initCoach();
+  if (b.dataset.t === "settings") renderNotif();
+  window.scrollTo(0, 0);
+});
+
+/* ---------- speech (hear the pronunciation) ---------- */
+function say(text) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; u.rate = 0.9;
+  const v = speechSynthesis.getVoices().find((v) => v.lang.startsWith("en"));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- today ---------- */
+function greet() {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}
+function render(d, el) {
+  const w = d.word || {}, x = d.expression || {};
+  const done = store.get("done-" + d.date, false);
+  el.innerHTML = `
+    <div class="card">
+      <div class="label">Your boost <button class="chip" onclick="this.closest('.card').querySelector('.fr').classList.toggle('show')">🇫🇷 Traduire</button></div>
+      <div class="big">${esc(d.message)}</div>
+      <div class="fr">${esc(d.message_fr)}</div>
+    </div>
+    <div class="card">
+      <div class="label">Say it out loud <button class="chip" onclick="say(${esc(JSON.stringify(d.affirmation || ""))})">🔊 Listen</button></div>
+      <div class="affirm">“${esc(d.affirmation)}”</div>
+    </div>
+    <div class="card">
+      <div class="label">Laugh a little 😂 <button class="chip" onclick="this.closest('.card').querySelector('.fr').classList.toggle('show')">🇫🇷</button></div>
+      <div>${esc(d.joke)}</div>
+      <div class="fr">${esc(d.joke_fr)}</div>
+    </div>
+    <div class="card">
+      <div class="label">Word of the day <button class="chip" onclick="say(${esc(JSON.stringify((w.term||"") + ". " + (w.example||"")))})">🔊</button></div>
+      <div><span class="term">${esc(w.term)}</span><span class="type">${esc(w.type)}</span></div>
+      <div style="margin-top:4px">${esc(w.meaning)}</div>
+      <div class="muted small">🇫🇷 ${esc(w.fr)}</div>
+      <div class="ex">${esc(w.example)}</div>
+    </div>
+    <div class="card">
+      <div class="label">Expression <button class="chip" onclick="say(${esc(JSON.stringify((x.phrase||"") + ". " + (x.example||"")))})">🔊</button></div>
+      <div class="term" style="font-size:20px">${esc(x.phrase)}</div>
+      <div style="margin-top:4px">${esc(x.meaning)}</div>
+      <div class="muted small">🇫🇷 ${esc(x.fr)}</div>
+      <div class="ex">${esc(x.example)}</div>
+    </div>
+    ${d.pronunciation_tip ? `<div class="card"><div class="label">Pronunciation tip 🗣️</div><div>${esc(d.pronunciation_tip)}</div></div>` : ""}
+    <div class="card challenge">
+      <div class="label">Today's mini challenge 🎯</div>
+      <div style="margin-bottom:14px">${esc(d.challenge)}</div>
+      <button class="main ${done ? "done" : ""}" onclick="markDone('${esc(d.date)}', this)">${done ? "Done! Proud of you 💪" : "I did it ✅"}</button>
+      <p style="text-align:center;margin-top:10px"><button class="chip" onclick="practice()">Practice it with the coach 💬</button></p>
+    </div>`;
+}
+function markDone(date, btn) {
+  store.set("done-" + date, true);
+  btn.classList.add("done"); btn.textContent = "Done! Proud of you 💪";
+}
+async function loadToday() {
+  $("#hello").textContent = `${greet()}, ${NAME} ☀️`;
+  $("#date").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  try {
+    const r = await fetch("messages/latest.json?t=" + Date.now());
+    const d = await r.json();
+    window.TODAY = d;
+    render(d, $("#today"));
+  } catch {
+    $("#today").innerHTML = `<div class="card">No boost yet. Your first one arrives tomorrow morning ☀️</div>`;
+  }
+}
+
+/* ---------- history ---------- */
+async function loadHistory() {
+  const box = $("#history");
+  try {
+    const days = await (await fetch("messages/index.json?t=" + Date.now())).json();
+    box.innerHTML = days.map((d) => `<div class="hist step" onclick="openDay('${d}')"><span>${new Date(d + "T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}</span><span>›</span></div>`).join("") || "Nothing yet.";
+  } catch { box.textContent = "Nothing yet."; }
+}
+async function openDay(day) {
+  const d = await (await fetch(`messages/${day}.json`)).json();
+  const box = $("#history");
+  box.classList.remove("muted");
+  box.innerHTML = `<button class="chip" onclick="loadHistory()">‹ Back</button><div id="old" style="margin-top:12px"></div>`;
+  render(d, $("#old"));
+}
+
+/* ---------- coach (Gemini or Groq, key stays on the phone) ---------- */
+const PROVIDERS = {
+  gemini: { url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+            models: ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-flash-latest", "gemini-2.5-flash"] },
+  groq:   { url: "https://api.groq.com/openai/v1/chat/completions",
+            models: ["llama-3.3-70b-versatile", "openai/gpt-oss-120b"] },
+};
+const providerOf = (k) => (k.startsWith("gsk_") ? "groq" : "gemini");
+let chat = store.get("chat", []);
+function coachSystem() {
+  const t = window.TODAY || {};
+  return `You are ${NAME}'s friendly English coach and hype-woman. She is a French-speaking cybersecurity master's student and apprentice, around B1 level in English.
+Rules: always answer in English, short and natural (2-5 sentences). If she makes mistakes, first answer her normally, then add a line starting with "✏️ Tip:" with the corrected sentence and a very short explanation (French allowed for the explanation only if useful). Max 2 corrections per message, ignore tiny ones. Be warm, funny and boost her confidence; celebrate effort. End with a question to keep her talking. No em dashes.
+Today's word: "${t.word?.term || ""}", today's expression: "${t.expression?.phrase || ""}", today's challenge: "${t.challenge || ""}". Encourage her to use them.`;
+}
+function drawChat() {
+  const box = $("#chat");
+  if (!chat.length) {
+    box.innerHTML = `<div class="msg bot">Hey ${esc(NAME)}! 👋 I'm your coach. Tell me anything in English: your day, your work, your mood. Mistakes are welcome, that's how we grow!</div>`;
+    return;
+  }
+  box.innerHTML = chat.map((m) => `<div class="msg ${m.role === "user" ? "me" : "bot"}">${esc(m.content)}</div>`).join("");
+  window.scrollTo(0, document.body.scrollHeight);
+}
+function initCoach() {
+  $("#keybox").style.display = store.get("aiKey", "") ? "none" : "block";
+  drawChat();
+}
+function saveKey() {
+  const k = $("#keyin").value.trim();
+  if (!k) return;
+  store.set("aiKey", k); initCoach();
+}
+function resetChat() { chat = []; store.set("chat", chat); drawChat(); }
+function practice() {
+  document.querySelector('nav button[data-t="coach"]').click();
+  $("#ask").value = "Let's do today's challenge together!";
+}
+async function sendChat() {
+  const key = store.get("aiKey", "");
+  const text = $("#ask").value.trim();
+  if (!key) { initCoach(); return; }
+  if (!text) return;
+  $("#ask").value = "";
+  chat.push({ role: "user", content: text }); drawChat();
+  $("#chat").insertAdjacentHTML("beforeend", `<div class="msg bot" id="typing">…</div>`);
+  try {
+    const P = PROVIDERS[providerOf(key)];
+    let reply = null, lastErr = "";
+    for (const model of P.models) {
+      const r = await fetch(P.url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+        body: JSON.stringify({ model, temperature: 0.8,
+          messages: [{ role: "system", content: coachSystem() }, ...chat.slice(-16)] }),
+      });
+      if (r.status === 401 || r.status === 403) { store.set("aiKey", ""); throw new Error("Clé invalide, entre-la à nouveau."); }
+      if (!r.ok) { lastErr = "Erreur " + r.status; continue; }
+      const j = await r.json();
+      reply = j.choices?.[0]?.message?.content;
+      if (reply) break;
+    }
+    if (!reply) throw new Error(lastErr || "Pas de réponse, réessaie.");
+    chat.push({ role: "assistant", content: reply });
+    store.set("chat", chat.slice(-40));
+  } catch (e) {
+    chat.push({ role: "assistant", content: "⚠️ " + e.message });
+  }
+  drawChat(); initCoach();
+}
+$("#ask").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); } });
+
+/* ---------- notifications ---------- */
+const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+function b64ToBytes(s) {
+  const p = "=".repeat((4 - (s.length % 4)) % 4);
+  const raw = atob((s + p).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+}
+async function renderNotif() {
+  const box = $("#notif");
+  if (!standalone) {
+    box.innerHTML = `<div class="label">D'abord : installe l'app</div>
+      <div class="step"><b>1</b><span>Dans Safari, touche le bouton Partager <b>⬆︎</b></span></div>
+      <div class="step"><b>2</b><span>Choisis « Sur l'écran d'accueil »</span></div>
+      <div class="step"><b>3</b><span>Ouvre l'app <b>Boost</b> depuis l'icône, puis reviens ici</span></div>`;
+    return;
+  }
+  if (!("PushManager" in window)) { box.innerHTML = "Ton iPhone doit être en iOS 16.4 ou plus récent."; return; }
+  const reg = await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    box.innerHTML = `<p style="margin-bottom:14px">Active les notifs pour recevoir ton boost chaque matin vers 7h.</p>
+      <button class="main" onclick="subscribe()">Activer les notifications 🔔</button>`;
+    return;
+  }
+  box.innerHTML = `<div class="label">✅ Notifications activées</div>
+    <p class="small muted" style="margin-bottom:10px">Dernière étape (une seule fois) : copie ce code et colle-le dans le secret GitHub <b>PUSH_SUBSCRIPTIONS</b>.</p>
+    <textarea rows="5" readonly id="subtxt" style="width:100%;font-size:12px">${esc(JSON.stringify(sub))}</textarea>
+    <button class="main" style="margin-top:10px" onclick="copySub(this)">Copier le code 📋</button>`;
+}
+async function subscribe() {
+  if (!CFG.VAPID_PUBLIC_KEY) { alert("Clé VAPID manquante dans config.js (voir README)."); return; }
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted") { $("#notif").innerHTML = "Notifications refusées. Réglages → Boost → Notifications pour les autoriser."; return; }
+  const reg = await navigator.serviceWorker.ready;
+  await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(CFG.VAPID_PUBLIC_KEY) });
+  renderNotif();
+}
+async function copySub(btn) {
+  const t = $("#subtxt"); t.select();
+  try { await navigator.clipboard.writeText(t.value); } catch { document.execCommand("copy"); }
+  btn.textContent = "Copié ✅";
+}
+
+/* ---------- start ---------- */
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+loadToday();
+</script>
+</body>
+</html>
